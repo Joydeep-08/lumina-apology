@@ -47,7 +47,7 @@ button:active{scale:.95}button:disabled{opacity:.5}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #gift img{display:block;width:100%}
 #sky{justify-content:flex-start;min-height:100svh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
-#sky #lan{margin:50px 0 70px;flex:none}
+#sky #lan{margin:50px 0 130px;flex:none}
 #sky [data-go]{margin-top:auto}
 #paper{position:relative;margin-top:10px;padding:40px 24px 36px 46px;font:600 25px/34px 'Dancing Script',cursive;color:#3a1f33;border-radius:4px 4px 18px 4px;rotate:-1deg;
 background:linear-gradient(90deg,transparent 34px,#e8909a99 34px 36px,transparent 36px),repeating-linear-gradient(transparent 0 33px,#c9a9a055 33px 34px) 0 40px,radial-gradient(circle at 50% 30%,#fffaf0,#f3e2c7);
@@ -192,28 +192,18 @@ function dodge(){
 }
 $('no').onclick=dodge;
 $('yes').onclick=()=>{for(let i=0;i<6;i++)boom();later(1200,()=>go('sky'))};
-function heartBoom(cx,cy){
-  const k=Math.min(W*.3,110)/16;
-  [[1,150,'#ff2d55'],[.72,100,'#ff6f9f'],[.42,55,'#fff0b0']].forEach(([z,n,c])=>{
-    for(let i=0;i<n;i++){
-      const a=i/n*6.283,v=k*z*.06;
-      parts.push({x:cx,y:cy,vx:16*Math.sin(a)**3*v,vy:-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*v*(.98+rnd()*.04),g:0,l:Infinity,c});
-    }
-  });
+function heart(cx,cy){
+  const k=Math.min(W,420)/42;
+  for(let i=0;i<700;i++){
+    const a=rnd()*6.283;
+    parts.push({x:rnd()*W,y:rnd()*H,vx:0,vy:0,g:0,l:Infinity,c:i%3?'#ffc4dd':'#fff',
+      tx:cx+16*Math.sin(a)**3*k+(rnd()-.5)*7,ty:cy-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*k+(rnd()-.5)*7});
+  }
   navigator.vibrate?.([80,60,120]);
-}
-function rocket(cx,cy){
-  let i=0;const r=run;
-  (function up(){
-    if(r!==run)return;
-    if(i>30)return heartBoom(cx,cy);
-    parts.push({x:cx+(rnd()-.5)*4,y:H-(H-cy)*i++/30,vx:0,vy:0,g:0,l:18,c:'#ffe2a3'});
-    requestAnimationFrame(up);
-  })();
 }
 $('release').onclick=()=>{
   const b=$('lan').getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
-  later(3200,()=>rocket(cx,cy));$('release').hidden=true;$('lan').classList.add('fly');later(3500,()=>{$('end').textContent='I wished for you';$('from').hidden=false})};
+  later(2800,()=>heart(cx,cy));$('release').hidden=true;$('lan').classList.add('fly');later(3500,()=>{$('end').textContent='I wished for you';$('from').hidden=false})};
 
 /* snow and fireworks */
 const cv=$('fx'),x=cv.getContext('2d');let parts=[],W,H;
@@ -227,7 +217,7 @@ function boom(){
   x.clearRect(0,0,W,H);x.fillStyle='#fff';x.globalAlpha=.5;
   snow.forEach(s=>{s[1]=(s[1]+s[2]*.0006)%1;x.fillRect(s[0]*W,s[1]*H,s[2],s[2])});
   parts=parts.filter(p=>p.l>0);
-  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+(p.g??.05);x.globalAlpha=Math.min(1,--p.l/30);x.fillStyle=p.c;if(p.l===Infinity){const a=x.globalAlpha;x.globalAlpha=.28;x.fillRect(p.x-3,p.y-3,10,10);x.globalAlpha=a;x.fillRect(p.x,p.y,4,4)}else x.fillRect(p.x,p.y,3,3)});
+  parts.forEach(p=>{if(p.tx!==undefined){p.x+=(p.tx-p.x)*.035;p.y+=(p.ty-p.y)*.035}p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+(p.g??.05);x.globalAlpha=Math.min(1,--p.l/30);x.fillStyle=p.c;x.fillRect(p.x,p.y,3,3)});
   requestAnimationFrame(draw);
 })();
 
